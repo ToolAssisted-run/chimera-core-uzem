@@ -61,8 +61,14 @@ enum : unsigned
 // shows it. The colour of a pixel is the byte the program writes to PORTC:
 // 3 bits red, 3 green, 2 blue.
 enum { kWidth = VIDEO_DISP_WIDTH, kHeight = 224 };
+// The picture handed out and where uzem draws (chimera_video: the picture,
+// or nowhere while Chimera asks for no drawing) are in no savestate: a Turbo
+// seek runs frames without drawing them, and a state stored on the way must
+// be the same bytes as one stored after the same frames drawn. Every frame
+// drawn writes its lines again from the machine's own line of pixels,
+// which is in the state, and nothing reads the picture back.
 ECL_INVISIBLE static uint32_t g_picture[kWidth * kHeight];
-uint32_t *chimera_video;
+ECL_INVISIBLE uint32_t *chimera_video;
 static bool g_frameDone;
 
 void chimera_frame_end(avr8 *machine)

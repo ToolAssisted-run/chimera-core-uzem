@@ -393,9 +393,18 @@ if [ -n "$chimera_root" ] && [ -x "$runner" ] && [ -f "$package" ]; then
 	lags=$(sed -n 's/^lagFrames=//p' "$work/polls.meta" 2> /dev/null)
 	check "engine:input-polls" "the program's reads of its controls reach Chimera as they happen: ${polls:-none} in 300 frames, ${lags:-?} of them lag frames; the memory is the run's without counting" \
 		sh -c "[ '${polls:-none}' != none ] && [ '${polls:-0}' -ge $(( 300 - ${lags:-300} )) ] && [ '${lags:-300}' -lt 300 ] && cmp -s '$work/polls.ram' '$work/engine.ram'"
+	# a Turbo seek runs frames without drawing them and stores states on the
+	# way: each must be the same bytes as a state stored after the same frames
+	# drawn (the picture handed out and the drawing switch are in no state)
+	"$runner" --project "$work/proj/test.chimeraProject" "$package" --files "$work/proj" \
+		--check-turbo-states 100,200,300 > "$work/turbo.log" 2>&1
+	turbo_rc=$?
+	check "engine:turbo-states" "states stored at frames 100, 200 and 300 of the test program's project are the same bytes drawn or not: $(sed -n 's/^turbo-states frame \([0-9]*\): \(the same\|differs\).*/\1 \2/p' "$work/turbo.log" | paste -sd, -)$(sed -n 's/^turbo-states   [^ ]*/;/p' "$work/turbo.log" | sort -u | paste -sd' ' -)" \
+		sh -c "[ $turbo_rc = 0 ] && [ \$(grep -c ': the same' '$work/turbo.log') = 3 ]"
 else
 	report "engine:uze" SKIP "needs CHIMERA_ROOT with build/dll/chimera-run and build/Cores/uzem.chimeraCore"
 	report "engine:input-polls" SKIP "needs CHIMERA_ROOT with build/dll/chimera-run and build/Cores/uzem.chimeraCore"
+	report "engine:turbo-states" SKIP "needs CHIMERA_ROOT with build/dll/chimera-run and build/Cores/uzem.chimeraCore"
 fi
 
 echo

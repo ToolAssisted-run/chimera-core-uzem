@@ -137,7 +137,7 @@ jobs:
                    game:Arkanoid game:BcDash game:DonkeyKong game:Megatris game:SuperMarioDemo game:Whack-a-Mole \
                    upstream:testprog upstream:BcDash upstream:Megatris upstream:SpriteDemo upstream:SuperMarioDemo \
                    upstream:Whack-a-Mole upstream:chess4uzebox upstream:VectorDemo upstream:BitmapDemo upstream:Mode9Demo \
-                   upstream:MegaSokoban upstream:Mode13ExtendedDemo upstream:DonkeyKong engine:uze; do
+                   upstream:MegaSokoban upstream:Mode13ExtendedDemo upstream:DonkeyKong engine:uze engine:turbo-states; do
             grep -q "^$t  *PASS " gate.out || { echo "$t did not pass"; exit 1; }
           done
 

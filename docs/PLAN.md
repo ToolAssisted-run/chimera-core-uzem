@@ -184,3 +184,25 @@ gate finds the keys by name. Measured: gate 75 of 75 (all 99 keys sent and
 read as before); frontend 3 of 3; the two projects written before either
 change (pads and keys in their old columns) replay to the same memory as
 before.
+
+## 2026-12-11: where uzem draws is in no state (Chimera's turbo states check)
+
+Chimera's Turbo seek runs frames without drawing them
+(`SetRenderingEnabled(0)`) and stores states on the way. The picture handed
+out (`g_picture`) was already in no state, but the drawing switch, the
+pointer `chimera_video` that says where uzem draws its lines (the picture,
+or nowhere), was in memory a state holds. A state stored on such a frame held
+it empty, and one stored on the same frame played normally held the
+picture's address. The machine was the same, but the states were not the
+same bytes, and TAStudio's state history check reported them as bad. The
+pointer is now `ECL_INVISIBLE` too. The machine collects each line's pixels
+in its own buffer (in the state) whether the frame is drawn or not; the
+pointer only says whether they are copied into the picture handed out, and
+nothing reads that picture back. A state stays 85,308 bytes (at frame 200 of
+the test program's project).
+
+The owner decided that every core's test script runs Chimera's check for
+this (user-decided, 2026-12-10): `engine:turbo-states` plays the test
+program's project and compares the states at frames 100, 200 and 300 stored
+drawn and not drawn (`chimera-run --check-turbo-states`, 4 to 10 seconds).
+Before the change it failed and named `chimera_video`.
